@@ -1,0 +1,9 @@
+.env
+.phpunit.cache
+.DS_Store
+*.log
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/.htaccess
+.preview/
+node_modules/
