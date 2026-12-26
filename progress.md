@@ -1,51 +1,46 @@
-# Progress — single-file MDX homepage
+# Progress — infinitech final homepage
 
 ## Status
 
-**Implementation complete — PHP parser, PHP-WASM rendering, MDX behavior, and Chromium browser checks passed. Actual cPanel deployment verification is still pending.**
+**Final changes implemented — PHP parser, PHP-WASM rendering, Chromium interaction checks, and static `.htaccess` whitelist checks passed. Actual Apache/cPanel HTTP verification is still pending.**
 
 ## Context
 
-- Branch: `arena/6162f0ba-infinitech`
-- Base: `b98bf7ef5030ce6b6e262af8a556c66b10c7e947`
-- Request: replace the previous multi-file CMS with one root `index.php`, remove login/CMS/database, and keep homepage content and portfolio editable as MDX.
+- Branch: `arena/151ef6e2-infinitech`
+- Base: `3699e087beeaf0bef3d10a7f0b501ebfe2d12eaf`
+- Final request: add `.htaccess` access restrictions, replace the `M` logo with `IF`, and add scroll to top.
 - Public brand: **infinitech**
 - Production domain: **infinitech.my.id**
 
 ## Completed
 
-- [x] Created a root `index.php` as the only PHP file.
-- [x] Removed the previous admin login, CMS pages, database schema, PDO repository, and Docker setup.
-- [x] Embedded the homepage HTML, CSS, JavaScript, and SVG icon set in `index.php`.
-- [x] Added a lightweight MDX frontmatter/Markdown reader with no external dependencies.
-- [x] Added `content/site.mdx` for brand, contact, SEO, and bilingual site descriptions.
-- [x] Added `content/home.en.mdx` and `content/home.id.mdx` for bilingual homepage content.
-- [x] Added editable MDX portfolio files for retail, data, and security projects.
-- [x] Preserved the responsive modern design, English/Indonesian switching, and light/dark theme.
-- [x] Preserved published/featured portfolio filtering and ordering.
-- [x] Kept static SVG/PNG images in `assets/images/` and SEO files at the repository root.
-- [x] Removed the obsolete `/admin/` robots rule.
-- [x] Updated `readme.md` and `README.md` with editing and cPanel instructions.
+- [x] Kept the single root `index.php` architecture with no login, CMS, or database.
+- [x] Added a root `.htaccess` public-file whitelist for the homepage, public images, `robots.txt`, and `sitemap.xml`.
+- [x] Blocked documentation, `content/` MDX source files, `.git`, and all other non-whitelisted paths by default.
+- [x] Replaced the `M` mark in the header/footer brand SVG and favicon with an `IF` mark.
+- [x] Added a floating scroll-to-top button with bilingual labels, visibility after 500px, smooth scrolling, and reduced-motion support.
+- [x] Preserved the responsive design, English/Indonesian switching, light/dark themes, and MDX portfolio behavior.
+- [x] Updated `readme.md` and `README.md` with the access rules and cPanel/Apache requirements.
 
 ## Verification checklist
 
 - [x] Parse `index.php` with `php-parser`.
-- [x] Render the single-file homepage in English and Indonesian through PHP-WASM without PHP warnings.
-- [x] Confirm the HTML doctype is the first output and the page contains the expected SEO/JSON-LD metadata.
-- [x] Confirm services, about principles, process steps, and portfolio content are loaded from MDX.
-- [x] Test MDX edits, new portfolio files, publish filtering, featured/order behavior, cookie language fallback, invalid language handling, and HTML escaping.
-- [x] Check English and Indonesian desktop/mobile rendering in Chromium.
-- [x] Test light/dark theme persistence, mobile navigation and Escape handling, image loading, labels, duplicate IDs, and horizontal overflow.
-- [x] Browser console reported no errors; all checked images loaded.
-- [x] Confirm `index.php` is the only PHP file in the repository and no legacy CMS/database code remains in the application.
-- [ ] Test the final upload on cPanel; the sandbox does not provide the user's cPanel or a native PHP runtime.
+- [x] Render English and Indonesian through PHP-WASM without PHP warnings.
+- [x] Confirm the `IF` logo is present in both brand marks and the old `M` signatures are absent.
+- [x] Check the favicon and all SVG files parse as XML.
+- [x] Test scroll-to-top visibility, click-to-top behavior, and initial hidden state in Chromium.
+- [x] Recheck theme persistence, mobile navigation, image loading, labels, duplicate IDs, and horizontal overflow in Chromium.
+- [x] Browser console reported no errors.
+- [x] Statically simulate the `.htaccess` rule order: 13 public paths allowed and 16 private/non-whitelisted paths denied.
+- [x] Confirm `index.php` remains the only PHP file in the repository.
+- [ ] Test `.htaccess` through a real Apache/cPanel HTTP server, including `mod_rewrite` and `AllowOverride` behavior.
 
 ## Verification notes
 
 - PHP-WASM 8.2 rendered both language variants successfully; `php-parser` accepted the single PHP file.
-- Chromium checked the rendered English and Indonesian pages at desktop and mobile widths. The theme remained dark after reload, the mobile menu opened/closed correctly, and no console errors or horizontal overflow were found.
+- Chromium checked the rendered pages at desktop and mobile widths. The IF mark rendered in header/footer, scroll to top worked, theme persistence and mobile menu worked, and no console errors or horizontal overflow were found.
 - The browser preview uses generated static snapshots because native PHP is unavailable in this sandbox. It verifies the rendered page and JavaScript, not a native PHP/cPanel deployment.
-- MDX uses readable frontmatter plus a small Markdown subset; it does not require JSX compilation.
-- Static images are separate assets, while all PHP logic and front-end code are contained in `index.php`.
-- There is no authenticated content editor. Protect cPanel/file access instead of expecting a CMS login.
-- A real cPanel deployment test is still needed before production use, especially confirming that the document root uses the new root `index.php` and PHP 8.1+.
+- The `.htaccess` check is a static rule-order simulation, not an Apache HTTP test. The rules require Apache `mod_rewrite` and permission to use `.htaccess` overrides.
+- MDX uses readable frontmatter plus a small Markdown subset; PHP reads it on the server while the whitelist keeps it out of browser access.
+- Static images are separate public assets; all PHP logic and front-end code remain in `index.php`.
+- A real cPanel deployment test is still needed before production use, especially for `.htaccess`, document-root handling, and PHP 8.1+.

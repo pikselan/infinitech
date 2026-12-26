@@ -1,0 +1,22 @@
+# Public whitelist for the infinitech homepage.
+# Apache with mod_rewrite is required for these access rules.
+DirectoryIndex index.php
+
+RewriteEngine On
+
+# Documentation and source files are never public.
+RewriteRule ^(?:README\.md|readme\.md|progress\.md|\.gitignore)$ - [F]
+RewriteRule ^(?:content|\.git)(?:/|$) - [F]
+
+# Allow the homepage, including its language query strings.
+RewriteRule ^$ index.php [L,QSA]
+RewriteRule ^index\.php$ - [L]
+
+# Allow public image assets only. MDX remains readable by PHP on the server.
+RewriteRule ^assets/images/[A-Za-z0-9_-]+\.(?:svg|png|jpe?g|webp)$ - [L]
+
+# Allow the two search-engine files.
+RewriteRule ^(?:robots\.txt|sitemap\.xml)$ - [L]
+
+# Deny every other path by default.
+RewriteRule ^ - [F]

@@ -266,6 +266,7 @@ function icon(string $name, string $class = ''): string
 {
     $icons = [
         'arrow-up-right' => '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+        'arrow-up' => '<path d="M12 19V5M5 12l7-7 7 7"/>',
         'arrow-right' => '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
         'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
         'close' => '<path d="m6 6 12 12M18 6 6 18"/>',
@@ -294,7 +295,7 @@ function icon(string $name, string $class = ''): string
 function brand_mark(string $class = ''): string
 {
     $class = $class !== '' ? ' ' . e($class) : '';
-    return '<svg class="brand-mark' . $class . '" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M11 27V13l9 8 9-8v14" stroke="var(--logo-ink, #fff)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="13" r="2" fill="var(--logo-ink, #fff)"/><circle cx="29" cy="13" r="2" fill="var(--logo-ink, #fff)"/></svg>';
+    return '<svg class="brand-mark' . $class . '" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M10 12h5M12.5 12v16M10 28h5M22 28V12h9M22 20h7" stroke="var(--logo-ink, #fff)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
 $ui = $lang === 'id' ? [
@@ -678,6 +679,31 @@ html[data-theme="dark"] .card-arrow:hover { background: var(--lime); color: var(
 .footer-bottom a { display: inline-flex; align-items: center; gap: 7px; color: rgba(255,255,255,.65); }
 .footer-bottom .icon { width: 14px; height: 14px; }
 
+/* Scroll to top */
+.scroll-top {
+    position: fixed;
+    z-index: 60;
+    right: 24px;
+    bottom: 24px;
+    display: grid;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid rgba(217,249,157,.35);
+    border-radius: 50%;
+    background: var(--deep);
+    color: var(--lime);
+    box-shadow: var(--shadow);
+    transition: transform .2s ease, background .2s ease;
+}
+.scroll-top:hover { background: var(--deep-2); transform: translateY(-3px); }
+.scroll-top .icon { width: 20px; height: 20px; }
+html[data-theme="dark"] .scroll-top { background: var(--lime); color: var(--deep); }
+@media (max-width: 650px) {
+    .scroll-top { right: 16px; bottom: 16px; width: 42px; height: 42px; }
+}
+
 /* Responsive */
 @media (max-width: 1100px) {
     .desktop-nav { gap: 20px; }
@@ -1054,6 +1080,9 @@ html[data-theme="dark"] .card-arrow:hover { background: var(--lime); color: var(
         <a href="#main-content"><?= e($ui['back_top']) ?><?= icon('arrow-up-right') ?></a>
     </div>
 </footer>
+<button class="scroll-top" type="button" data-scroll-top aria-label="<?= e($ui['back_top']) ?>" title="<?= e($ui['back_top']) ?>" hidden>
+    <?= icon('arrow-up') ?>
+</button>
 <script>
 (() => {
     const root = document.documentElement;
@@ -1104,6 +1133,23 @@ html[data-theme="dark"] .card-arrow:hover { background: var(--lime); color: var(
         window.addEventListener('resize', () => {
             if (window.innerWidth > 900) setMenu(false);
         });
+    }
+
+    const scrollTopButton = document.querySelector('[data-scroll-top]');
+    const updateScrollTop = () => {
+        if (scrollTopButton) {
+            scrollTopButton.hidden = window.scrollY < 500;
+        }
+    };
+
+    if (scrollTopButton) {
+        scrollTopButton.addEventListener('click', () => {
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+        window.addEventListener('scroll', updateScrollTop, { passive: true });
+        window.addEventListener('resize', updateScrollTop);
+        updateScrollTop();
     }
 
     const header = document.querySelector('.site-header');
