@@ -1,58 +1,51 @@
-# Progress — infinitech homepage & CMS
+# Progress — single-file MDX homepage
 
 ## Status
 
-**Implementation complete — public preview and static/browser checks passed; MariaDB integration verification remains environment-dependent.**
+**Implementation complete — PHP parser, PHP-WASM rendering, MDX behavior, and Chromium browser checks passed. Actual cPanel deployment verification is still pending.**
 
 ## Context
 
-- Branch: `arena/b3c4b790-infinitech`
-- Base: `f4a6df10265426a95b83e55931a90474520b0802`
-- The checkout contained only an initial `# infinitech` README; no existing CMS code was present to extend.
-- Public brand: **infinitech** (the longer legal company name is intentionally not displayed).
+- Branch: `arena/6162f0ba-infinitech`
+- Base: `b98bf7ef5030ce6b6e262af8a556c66b10c7e947`
+- Request: replace the previous multi-file CMS with one root `index.php`, remove login/CMS/database, and keep homepage content and portfolio editable as MDX.
+- Public brand: **infinitech**
 - Production domain: **infinitech.my.id**
-- Stack: native PHP, PDO MySQL/MariaDB, sessions, vanilla CSS/JavaScript, SVG assets.
 
 ## Completed
 
-- [x] Created the native PHP application structure without a framework.
-- [x] Added MariaDB schema for settings, portfolio, media, and admin users.
-- [x] Added PDO connection configuration through environment variables and `.env` support.
-- [x] Added default English and Indonesian content with database-backed overrides.
-- [x] Built a responsive modern homepage with a SVG hero banner and SVG icon system.
-- [x] Added services, selected portfolio, about, process, contact CTA, and footer sections.
-- [x] Added English (primary) and Indonesian language switching with saved preference.
-- [x] Added light (default) and dark theme switching with local storage and reduced-motion support.
-- [x] Added responsive navigation, accessible labels, semantic landmarks, and skip link.
-- [x] Added SEO title/description/keywords, canonical and hreflang links, Open Graph, Twitter cards, JSON-LD, robots.txt, and sitemap.xml.
-- [x] Added admin login/logout with password hashing, session regeneration, CSRF protection, and login throttling.
-- [x] Added CMS dashboard and navigation.
-- [x] Added general information, contact, bilingual description, and SEO settings editor.
-- [x] Added bilingual homepage editor for hero/banner, services, about, process, and CTA.
-- [x] Added portfolio CRUD with draft/publish, featured, sorting, tags, image selection, and project URLs.
-- [x] Added media upload/library with file validation, alt text editing, and safe deletion.
-- [x] Added CLI admin account creation (`bin/create-admin.php`).
-- [x] Added local Docker Compose configuration and environment example.
-- [x] Added PNG Open Graph artwork and upload-directory access protection.
+- [x] Created a root `index.php` as the only PHP file.
+- [x] Removed the previous admin login, CMS pages, database schema, PDO repository, and Docker setup.
+- [x] Embedded the homepage HTML, CSS, JavaScript, and SVG icon set in `index.php`.
+- [x] Added a lightweight MDX frontmatter/Markdown reader with no external dependencies.
+- [x] Added `content/site.mdx` for brand, contact, SEO, and bilingual site descriptions.
+- [x] Added `content/home.en.mdx` and `content/home.id.mdx` for bilingual homepage content.
+- [x] Added editable MDX portfolio files for retail, data, and security projects.
+- [x] Preserved the responsive modern design, English/Indonesian switching, and light/dark theme.
+- [x] Preserved published/featured portfolio filtering and ordering.
+- [x] Kept static SVG/PNG images in `assets/images/` and SEO files at the repository root.
+- [x] Removed the obsolete `/admin/` robots rule.
+- [x] Updated `readme.md` and `README.md` with editing and cPanel instructions.
 
 ## Verification checklist
 
-- [x] Run PHP syntax checks on every PHP file (21/21 passed).
-- [x] Test public homepage in English and Indonesian.
-- [x] Test light/dark theme persistence and mobile navigation.
-- [x] Render dashboard, login, settings, homepage, portfolio, and media pages with a test admin session.
-- [x] Smoke-test repository seeding, portfolio create/update, tags, and stats with a SQLite test double (not a MariaDB substitute).
-- [x] Review responsive desktop/mobile layouts and browser console (no errors or horizontal overflow).
-- [x] Check duplicate IDs, image alt attributes, empty links, and button labels.
-- [x] Validate both CSS files and both JavaScript files.
-- [ ] Test MariaDB schema initialization and default content seeding (requires a MariaDB runtime).
-- [ ] Test real database-backed admin login and CRUD workflows (requires MariaDB and an admin account).
-- [x] Finalize `readme.md` installation and usage instructions.
+- [x] Parse `index.php` with `php-parser`.
+- [x] Render the single-file homepage in English and Indonesian through PHP-WASM without PHP warnings.
+- [x] Confirm the HTML doctype is the first output and the page contains the expected SEO/JSON-LD metadata.
+- [x] Confirm services, about principles, process steps, and portfolio content are loaded from MDX.
+- [x] Test MDX edits, new portfolio files, publish filtering, featured/order behavior, cookie language fallback, invalid language handling, and HTML escaping.
+- [x] Check English and Indonesian desktop/mobile rendering in Chromium.
+- [x] Test light/dark theme persistence, mobile navigation and Escape handling, image loading, labels, duplicate IDs, and horizontal overflow.
+- [x] Browser console reported no errors; all checked images loaded.
+- [x] Confirm `index.php` is the only PHP file in the repository and no legacy CMS/database code remains in the application.
+- [ ] Test the final upload on cPanel; the sandbox does not provide the user's cPanel or a native PHP runtime.
 
-## Notes / follow-up
+## Verification notes
 
-- The default portfolio entries are editable starter content, not claims about real client engagements.
-- Upload validation currently accepts JPG, PNG, WebP, and GIF. Bundled SVG illustrations/icons are intentionally shipped as trusted assets rather than accepting arbitrary active SVG uploads.
-- Set a strong unique admin password and configure HTTPS before deploying to `infinitech.my.id`.
-- Configure `APP_URL`, database credentials, and production upload permissions through the server environment.
-- Browser preview used PHP WebAssembly-rendered HTML because this sandbox does not include native PHP or MariaDB; the committed application itself uses native PHP and PDO MySQL.
+- PHP-WASM 8.2 rendered both language variants successfully; `php-parser` accepted the single PHP file.
+- Chromium checked the rendered English and Indonesian pages at desktop and mobile widths. The theme remained dark after reload, the mobile menu opened/closed correctly, and no console errors or horizontal overflow were found.
+- The browser preview uses generated static snapshots because native PHP is unavailable in this sandbox. It verifies the rendered page and JavaScript, not a native PHP/cPanel deployment.
+- MDX uses readable frontmatter plus a small Markdown subset; it does not require JSX compilation.
+- Static images are separate assets, while all PHP logic and front-end code are contained in `index.php`.
+- There is no authenticated content editor. Protect cPanel/file access instead of expecting a CMS login.
+- A real cPanel deployment test is still needed before production use, especially confirming that the document root uses the new root `index.php` and PHP 8.1+.
