@@ -5,6 +5,7 @@ A minimal agency homepage for **infinitech**, an IT consultancy. The site uses *
 ## Structure
 
 ```text
+.htaccess                 Apache public-file whitelist
 index.php                 All PHP logic, HTML, CSS, JavaScript, and SVG icons
 content/site.mdx          Brand, contact, SEO, and bilingual site descriptions
 content/home.en.mdx       English homepage content
@@ -16,6 +17,12 @@ sitemap.xml               Bilingual sitemap
 ```
 
 `index.php` is the only PHP file. CSS and JavaScript are embedded in it, so there is no build step or front-end framework. Static images remain separate files for normal browser/cPanel delivery.
+
+## Public file access
+
+The root `.htaccess` uses Apache `mod_rewrite` to allow only the homepage, public image assets, `robots.txt`, and `sitemap.xml`. It returns `403 Forbidden` for `readme.md`, `README.md`, `progress.md`, `content/`, and every other path. MDX files remain readable by PHP on the server, but are not directly accessible in a browser.
+
+The cPanel/Apache server must permit `.htaccess` overrides and have `mod_rewrite` enabled.
 
 ## Editing content
 
@@ -56,14 +63,15 @@ Open `http://localhost:8080/`. Language URLs are:
 - `/?lang=en` — English (default)
 - `/?lang=id` — Indonesian
 
-The selected language is remembered in a cookie. The light/dark preference is stored in browser local storage; light remains the default.
+The selected language is remembered in a cookie. The light/dark preference is stored in browser local storage; light remains the default. The header and footer use the **IF** logo mark. A floating scroll-to-top button appears after 500px and respects reduced-motion preferences.
 
 ## cPanel deployment
 
-1. Upload `index.php`, `content/`, `assets/`, `robots.txt`, and `sitemap.xml` to the cPanel document root (usually `public_html/`).
+1. Upload `.htaccess`, `index.php`, `content/`, `assets/`, `robots.txt`, and `sitemap.xml` to the cPanel document root (usually `public_html/`). Include `.htaccess` as a dotfile.
 2. Make sure PHP 8.1+ is selected for the domain and that PHP can read the `content/` directory.
-3. Open `https://infinitech.my.id/` and test both language links and the theme toggle.
-4. Keep `index.php` at the document root so cPanel opens it as the directory index.
+3. Make sure Apache `mod_rewrite` and `.htaccess` overrides are enabled.
+4. Open `https://infinitech.my.id/` and test both language links, the theme toggle, and scroll to top.
+5. Keep `index.php` at the document root so cPanel opens it as the directory index.
 
 No database import, admin account, Composer install, or CMS setup is needed.
 
@@ -72,6 +80,6 @@ No database import, admin account, Composer install, or CMS setup is needed.
 - The canonical URL and structured data use `https://infinitech.my.id` through `APP_URL` in `index.php`.
 - Update `APP_URL`, `robots.txt`, and `sitemap.xml` if the production domain changes.
 - The Open Graph image is `assets/images/og-image.png`; use JPG/PNG for the best social-platform compatibility.
-- MDX files are intentionally readable as plain text. Since there is no authenticated CMS, protect the hosting account and file permissions rather than relying on an admin login.
+- MDX files are intentionally readable as plain text. The `.htaccess` whitelist keeps them out of browser access; also protect the hosting account and file permissions.
 
 See [progress.md](progress.md) for implementation and verification notes.
